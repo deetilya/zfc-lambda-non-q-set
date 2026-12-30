@@ -1,0 +1,712 @@
+\ifdefined\XeTeXversion\else\ifdefined\pdfoutput\pdfoutput=1\fi\fi
+\documentclass[11pt]{amsart}
+\usepackage{iftex}
+\usepackage{amssymb,booktabs}
+\ifXeTeX
+  \usepackage[xetex,hidelinks]{hyperref}
+\else
+  \usepackage[hidelinks]{hyperref}
+\fi
+\hypersetup{
+  pdftitle={A lambda-set of reals that is not a Q-set},
+  pdfauthor={Raditya Muhyidin Wijaya},
+  pdfsubject={A ZFC construction with a finite-support obstruction},
+  pdfkeywords={lambda-set, Q-set, sigma-set, bounding number, Lean 4}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\cc}{\mathfrak c}
+\newcommand{\qq}{\mathfrak q_0}
+\newcommand{\Baire}{\omega^\omega}
+\newcommand{\gd}{G_\delta}
+\newcommand{\fs}{F_\sigma}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\blank}{\mathbf 0}
+\newcommand{\cl}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\begin{document}
+\title[A $\lambda$-set of reals that is not a $Q$-set]{A $\lambda$-set of reals that is not a $Q$-set}
+\author{Raditya Muhyidin Wijaya}
+\thanks{Independent Researcher. ORCID
+\href{https://orcid.org/0009-0000-7625-6596}{0009-0000-7625-6596}.}
+\date{30 December 2026}
+\subjclass[2020]{03E15 (primary), 03E17, 54H05, 68V20 (secondary)}
+\keywords{special sets of reals, $\lambda$-set, $Q$-set, $\sigma$-set,
+bounding number, scale, Lean 4}
+
+\begin{abstract}
+We construct in ZFC a set of reals of cardinality $\mathfrak b$ in
+which every countable subset is relatively $G_\delta$, but a particular
+$F_\sigma$ subset is not. This answers a question of Marcone recorded
+by Miller and the first question in MathOverflow 507641. The exceptional
+subset consists of all finite-support sequences over a tagged alphabet.
+For an infinite sequence, one scale index specifies the support and a
+cofinal ladder, while a second controls the rate of ascent along the
+ladder. A countable sample uses only countably many labels. In contrast,
+any countable family of open sets containing all finite words must
+contain a common infinite path. The existence of a $\lambda$-set of
+reals which is not a $Q$-set has been verified in Lean~4.33.1.
+\end{abstract}
+\maketitle
+
+\section{The separation}\label{sec:intro}
+Let $X$ be an uncountable subspace of $\R$. Call $X$ a
+\emph{$\lambda$-set} if every countable subset is $\gd$ in $X$, a
+\emph{$\sigma$-set} if every $\fs$ subset is $\gd$ in $X$, and a
+\emph{$Q$-set} if every subset is $\gd$ in $X$. Here $\gd$ means a
+countable intersection of open sets and $\fs$ a countable union of
+closed sets, always in the indicated space. In particular, the
+implications from $Q$ to $\sigma$ and from $\sigma$ to $\lambda$
+follow directly from the definitions.
+
+Miller \cite[Problem~11.16*, p.~15]{problems} attributes to A.~Marcone
+(May 1997) the question whether it is consistent that every
+$\lambda$-set is a $Q$-set. The first question of Evgenii \cite{mo}
+asks for a counterexample in ZFC. Write $\bb$ for the bounding number,
+defined in Section~\ref{sec:scale}.
+
+\begin{theorem}\label{thm:main}
+In ZFC there are sets $E\subset X\subseteq\R$ with
+$|E|=|X|=\bb$ such that every countable subset of $X$ is $\gd$ in $X$
+and $E$ is $\fs$ but not $\gd$ in $X$. In particular, $X$ is a
+$\lambda$-set which is neither a $\sigma$-set nor a $Q$-set.
+\end{theorem}
+
+The proof uses no forcing and requires neither the continuum
+hypothesis nor extra assumptions on cardinal invariants. We do not
+address the separate question in \cite{mo} about the square of a
+well-ordered unbounded family.
+
+\subsection*{The role of the exceptional set}
+Kuratowski \cite[pp.~127--128]{kur} described the $\lambda$ property
+and examples from well-ordered families. Rothberger
+\cite[Theorems~1 and~2, Lemma~4]{roth} used eventual bounds to obtain
+a $\lambda$-set of size $\bb$ to which one can adjoin a countable set
+and lose the $\lambda$ property. See also Miller
+\cite[Sections~4--5, especially Theorem~5.6]{miller}.
+The associated $\lambda'$ condition asks that the $\lambda$ property
+survive every countable addition in a specified ambient space.
+For example, the scale used below has the $\lambda'$ property in
+Baire space \cite[Proposition~2.10(2)(a)]{pz}.
+An obstruction obtained by adjoining points need not be a subset
+of the original space.
+
+A related difficulty appears in the proof of $\qq\le\bb$ in
+\cite[Theorem~2]{bmz}, where $\qq$ is the least size of a set of
+reals having a subset that is not relatively $\gd$. In that proof a
+countable dense set is adjoined to a family in the complement escaping
+all $\sigma$-compact bounds there. The countable set itself then fails
+the relative $\gd$ test. For Theorem~\ref{thm:main} such a failure
+would already rule out the $\lambda$ property. A counting argument
+would suffice for the $Q$ question alone if $2^{\bb}>\cc$, where
+$\cc=|\R|$, since a second countable space has at most $\cc$ many
+$\gd$ sets. That argument gives no obstruction when $2^{\bb}=\cc$.
+
+We replace a countable family of finite words by an uncountable one.
+A countable sample still determines a countable alphabet. The ladder
+labels then restrict the set of possible infinite supports to a
+countable family, and discrete tags distinguish points on each support.
+For the opposite direction we bound the positions of successive
+nonblank symbols on paths outside an open set. We first choose the
+support to defeat all bounds from finite alphabets below a limit.
+Only then do we choose how slowly the tags increase. This order of
+choices enables one path to meet every prescribed open set.
+
+\section{The scale and separation by open sets}\label{sec:scale}
+Use $\omega=\{0,1,\ldots\}$ with the discrete topology and give all
+products the product topology. For $f,g\in\Baire$ write $f\le^*g$ if
+$f(n)\le g(n)$ for all sufficiently large $n$. Define $<^*$ by eventual
+strict inequality. A family is bounded if it has a common $\le^*$
+upper bound. Put
+\[
+ \bb=\min\{|H|:H\subseteq\Baire\text{ is unbounded}\}.
+\]
+We identify a cardinal with the corresponding initial ordinal.
+For general background on cardinal invariants see \cite{bj}.
+The entire space is unbounded, since $g+1\not\le^*g$ for every $g$.
+Every countable family $(u_i)_{i\in\omega}$ is bounded by
+$n\mapsto\max_{i\le n}u_i(n)$, so $\aleph_0<\bb$.
+
+\begin{lemma}\label{lem:scale}
+There is an unbounded family $B=\{f_\xi:\xi<\bb\}\subseteq\Baire$
+of strictly increasing functions such that
+$f_\xi<^* f_\eta$ whenever $\xi<\eta$. Every countable set of
+indices has a strict upper bound below $\bb$.
+\end{lemma}
+\begin{proof}
+Enumerate an unbounded family of size $\bb$ as $(u_\xi)_{\xi<\bb}$.
+At stage $\xi$, bound the earlier choices by $g$ and set
+\[
+ f_\xi(n)=n+1+\max_{i\le n}\max\{g(i),u_\xi(i)\}.
+\]
+There are fewer than $\bb$ earlier choices. The formula gives strict
+increase in $n$ and eventual strict increase in $\xi$. A bound for
+the resulting family would bound every $u_\xi$.
+
+Given countably many indices, let $h$ bound the corresponding
+functions. Pick $\eta$ with $f_\eta\not\le^*h$. If any of the given
+indices were at least $\eta$, transitivity would give $f_\eta\le^*h$.
+\end{proof}
+
+We call such a family a \emph{$\bb$-scale}. Unboundedness gives, for
+each $g$, a member exceeding $g$ at infinitely many coordinates.
+There is no requirement that a member eventually dominate $g$.
+
+\begin{lemma}\label{lem:small}
+If $S$ is a metric space of size less than $\bb$, every $\fs$ subset
+of $S$ is $\gd$ in $S$.
+\end{lemma}
+\begin{proof}
+Write the set as $\bigcup_i C_i$ with each $C_i$ closed.
+For $i,r\in\omega$ let $V(i,r)$ be the union of the open balls of
+radius $1/(1+r)$ about points of $C_i$. For each
+$x\notin\bigcup_i C_i$ choose $r_x(i)$ so that $x\notin V(i,r_x(i))$.
+This is possible by closedness, also when $C_i$ is empty.
+Choose a common eventual bound $g$ for the functions $r_x$. Then
+\[
+ \bigcup_i C_i=\bigcap_{m\in\omega}\bigcup_{i\in\omega}
+              V(i,\max\{g(i),m\}).
+\]
+Indeed, for each exterior point $x$, one value of $m$ covers the
+finitely many exceptions to $r_x(i)\le g(i)$. The corresponding open
+union misses $x$. Every $C_i$ lies in each open union.
+\end{proof}
+
+\begin{lemma}\label{lem:labels}
+Every countable subset of $B$ is $\gd$ in $B$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:scale} the indices of the subset lie below some
+$\eta<\bb$. The initial segment is given by the open tests
+\begin{equation}\label{eq:cut}
+ \{f_\xi:\xi<\eta\}
+   =\bigcap_{m\in\omega}\bigcup_{n\ge m}
+          \{f\in B:f(n)<f_\eta(n)\}.
+\end{equation}
+An earlier function passes all sufficiently late tests. A function
+with index at least $\eta$ passes only finitely many. The left side
+has size less than $\bb$ and is metrizable, so the countable subset
+is $\gd$ there by Lemma~\ref{lem:small} applied to singletons.
+A $\gd$ subset of a $\gd$ subspace is $\gd$ in the whole space,
+by writing relative opens as traces of open sets.
+\end{proof}
+
+\section{Finite words and infinite paths}\label{sec:paths}
+Take the topological sum
+\[
+ A=\{\blank\}\sqcup(\omega\times B).
+\]
+The blank $\blank$ is isolated. A nonblank symbol $(j,f_\xi)$ is a
+\emph{token} with tag $j$ and label $f_\xi$. In particular a token
+with tag zero is distinct from the blank. For $x\in A^\omega$ put
+\[
+ \supp x=\{p\in\omega:x(p)\ne\blank\},\qquad
+ E=\{x\in A^\omega:\supp x\text{ is finite}\}.
+\]
+These are all finite words padded by blanks, with no restriction on
+the magnitudes of the tags or on the labels.
+
+Let $P$ consist of the ordinals $\alpha<\bb$ of cofinality $\omega$.
+For each $\alpha\in P$ fix once and for all a strictly increasing
+ladder $\ell_\alpha:\omega\to\alpha$ with supremum $\alpha$.
+For $\beta<\bb$ define
+\begin{equation}\label{eq:tag}
+ j_\beta(n)=|\{i:f_\beta(i)\le n\}|
+           =\min\{i:n<f_\beta(i)\}.
+\end{equation}
+Strict increase gives $f_\beta(i)\ge i$, and the counted indices
+form a finite initial segment. In particular
+\begin{equation}\label{eq:decode}
+ j_\beta(n)>i\ \Longleftrightarrow\ f_\beta(i)\le n,\qquad
+ j_\beta(f_\beta(i))=i+1.
+\end{equation}
+Define $x_{\alpha,\beta}$ to be blank off $\ran f_\alpha$ and put
+\begin{equation}\label{eq:path}
+ x_{\alpha,\beta}(f_\alpha(n))=(j,f_{\ell_\alpha(j)}),
+ \qquad j=j_\beta(n).
+\end{equation}
+Our space before the embedding in $\R$ is
+\[
+ X=E\ \cup\ \{x_{\alpha,\beta}:\alpha\in P,\ \beta<\bb\}.
+\]
+The integer $n$ numbers the token, whereas $f_\alpha(n)$ is the
+position in the sequence. For example, if $f_\beta$ begins with
+$2,5,6$, then the first seven tags are $0,0,1,1,1,2,3$, regardless
+of the gaps between positions. By \eqref{eq:decode} every positive
+level occurs. Even if the zeroth level is skipped, the labels on
+a path have indices cofinal in $\alpha$.
+
+There are $\bb$ one-token words with tag zero at position zero.
+There are at most $\bb$ finite words in total and at most $\bb^2=\bb$
+paths. Hence $|E|=|X|=\bb$. Also
+\begin{equation}\label{eq:finite}
+ E=\bigcup_{r\in\omega}\bigcap_{p\ge r}\{x\in X:x(p)=\blank\}
+\end{equation}
+is $\fs$ in $X$, since the blank summand is closed.
+
+\section{Countable subsets of the path space}\label{sec:lambda}
+Fix a countable $D\subseteq X$. Let $L$ be the set of indices of
+all labels of tokens occurring anywhere in members of $D$, including
+the finite words. This is the image of a subset of $D\times\omega$,
+so $L$ is countable. Set
+\[
+ B_L=\{f_\xi:\xi\in L\},\quad
+ A_L=\{\blank\}\sqcup(\omega\times B_L),\quad
+ T=X\cap A_L^\omega.
+\]
+We have $D\subseteq T$. By Lemma~\ref{lem:labels} write
+$B_L=\bigcap_m V_m$ with $V_m$ open in $B$. Replacing $B_L$ by $V_m$
+in $A_L$ gives open sets in $A$ with intersection $A_L$.
+Intersecting their inverse images under the coordinate projections
+shows that $T$ is $\gd$ in $X$. The set $T\cap E$ is countable,
+since it consists of finite words over a countable alphabet.
+
+\begin{lemma}\label{lem:limits}
+The paths in $T$ have only countably many first indices.
+\end{lemma}
+\begin{proof}
+For every surviving $x_{\alpha,\beta}$ the ordinals
+$\ell_\alpha(i+1)$ all belong to $L\cap\alpha$ by \eqref{eq:decode}
+and \eqref{eq:path}. Thus $\sup(L\cap\alpha)=\alpha$. There are only
+countably many cuts $L\cap\alpha$. Each is either $L$ or $L\cap\xi$
+where $\xi$ is the least member of $L$ greater than or equal to
+$\alpha$. Taking suprema gives the assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:fiber}
+For $\alpha\in P$ the set
+$T_\alpha=\{x\in T:\supp x=\ran f_\alpha\}$ is closed in $T$.
+There is a continuous injection $p_\alpha:T_\alpha\to B$ sending
+$x_{\alpha,\beta}$ to $f_\beta$.
+\end{lemma}
+\begin{proof}
+At every position the two tests for blank and nonblank are clopen.
+The intersection prescribing the support is closed. The support is
+infinite, and a strictly increasing enumeration is determined by the
+range. Distinct scale functions are distinct enumerations, so precisely
+the surviving paths with first index $\alpha$ belong to $T_\alpha$.
+
+For $x\in T_\alpha$ let $a_n(x)$ be the tag at $f_\alpha(n)$.
+It varies continuously in the discrete space $\omega$. By
+\eqref{eq:decode} the rule
+\[
+ p_\alpha(x)(i)=\min\{n:a_n(x)>i\}
+\]
+is defined at every $i$ and recovers $f_\beta$ on $x_{\alpha,\beta}$.
+This determines the path because the ladder is fixed. The test that
+the minimum is $n$ requires only $a_n(x)>i$ and the finitely many
+conditions $a_r(x)\le i$ for $r<n$. Thus each coordinate is continuous,
+which proves continuity into $B$ with the subspace topology.
+\end{proof}
+
+\begin{proposition}\label{prop:lambda}
+Every countable subset of $X$ is $\gd$ in $X$.
+\end{proposition}
+\begin{proof}
+Let $J$ be the countable family of first indices from
+Lemma~\ref{lem:limits}. For $\alpha\in J$, the image of
+$D\cap T_\alpha$ under $p_\alpha$ is countable and hence $\gd$ in
+$B$. The inverse image is exactly $D\cap T_\alpha$ by injectivity.
+Consequently $T_\alpha\setminus D$ is $\fs$ in $T_\alpha$, hence
+also in $T$ by closedness. Now
+\[
+ T\setminus D
+  =\bigl((T\cap E)\setminus D\bigr)
+      \ \cup\ \bigcup_{\alpha\in J}(T_\alpha\setminus D)
+\]
+is $\fs$ in $T$, since the first term is countable and points are
+closed. Taking complements and using that $T$ is $\gd$ in $X$ gives
+the claim.
+\end{proof}
+
+A countable choice of labels may retain uncountably many second
+indices on one support. This is why the tag test on the closed
+subspace is needed even after Lemma~\ref{lem:limits}.
+
+\section{Why the finite words are not a relative
+\texorpdfstring{$G_\delta$}{G-delta}}\label{sec:bad}
+Suppose that relatively open sets $U_m$ of $X$ all contain $E$.
+Our aim is to find a single path in every $U_m$.
+We first derive a bound involving only a finite alphabet.
+
+\begin{lemma}\label{lem:bound}
+Let $K\subseteq A$ be finite with $\blank\in K$ and let $U$ be open
+in $X$ with $E\subseteq U$. There is $q\in\Baire$ with the following
+property. If $x\in X\setminus U$ has successive token positions
+$t_0<t_1<\cdots$ and $x(t_j)\in K$ for $j<N$, then $t_N<q(N)$.
+\end{lemma}
+\begin{proof}
+For a word $s$ of length $r$ over $K$, write $\bar s$ for the point
+obtained by padding with blanks. Choose $h(s)\ge r$ so that every
+member of $X$ agreeing with $\bar s$ on $[0,h(s))$ belongs to $U$.
+Indeed, a basic neighborhood of $\bar s$ inside $U$ restricts only
+finitely many coordinates. Exact agreement there suffices, even
+though individual labels may fail to be isolated. Put
+\[
+ H(r)=\max\{h(s):s\in K^r\},\qquad
+ q(0)=H(0),\qquad q(n+1)=H(q(n)).
+\]
+There are finitely many words of each length, including one of
+length zero, and $H(r)\ge r$.
+
+If $t_0\ge H(0)$, agreement with the all-blank sequence puts $x$
+in $U$. Thus $t_0<q(0)$. Suppose $n<N$ and $t_n<q(n)$. Set
+$r=q(n)$. If $t_{n+1}\ge H(r)$, the prefix of length $r$ has exactly
+the tokens numbered $0,\ldots,n$, all in $K$. All positions in
+$[r,H(r))$ are blank. Agreement with the padded prefix gives
+$x\in U$, a contradiction. Hence $t_{n+1}<q(n+1)$. Induction proves
+the assertion, including $N=0$.
+\end{proof}
+
+The token numbered $N$ may be outside $K$. The strict bound comes
+from agreement on a half-open interval, so a token exactly at the
+cutoff is already too late to prevent membership.
+
+\begin{lemma}\label{lem:diagonal}
+For any family of functions $q_{F,k}\in\Baire$, indexed by finite
+$F\subseteq\bb$ and $k\in\omega$, there is $\alpha\in P$ such that
+\begin{equation}\label{eq:escape}
+ f_\alpha\not\le^*q_{F,k}
+ \qquad(F\subseteq\alpha\text{ finite},\ k\in\omega).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Start with $\delta_0=0$. At stage $r$ there are at most
+$\max\{\aleph_0,|\delta_r|\}<\bb$ pairs with $F\subseteq\delta_r$
+finite and $k\in\omega$. Choose an eventual bound $g_r$ for their
+functions. By unboundedness choose $\delta_{r+1}<\bb$ with
+\[
+ f_{\delta_{r+1}}\not\le^*\max\{g_r,f_{\delta_r}\},
+\]
+where the maximum is pointwise. This forces
+$\delta_{r+1}>\delta_r$. By Lemma~\ref{lem:scale},
+$\alpha=\sup_r\delta_r<\bb$, and strict increase gives
+$\operatorname{cf}(\alpha)=\omega$.
+
+Every finite $F\subseteq\alpha$ lies in some $\delta_r$. If
+$f_\alpha\le^*q_{F,k}$, then
+\[
+ f_{\delta_{r+1}}\le^* f_\alpha\le^*q_{F,k}\le^*g_r,
+\]
+contrary to the choice at stage $r$.
+\end{proof}
+
+\begin{proposition}\label{prop:hit}
+For every sequence $(U_m)_{m\in\omega}$ of open subsets of $X$
+containing $E$ there exist $\alpha\in P$ and $\beta<\bb$ such that
+$x_{\alpha,\beta}\in\bigcap_m U_m$. Consequently $E$ is not $\gd$ in $X$.
+\end{proposition}
+\begin{proof}
+Let $V_k=\bigcap_{m\le k}U_m$. Apply Lemma~\ref{lem:bound} to $V_k$
+and the finite alphabet
+\[
+ K(F,k)=\{\blank\}\cup\{(j,f_\xi):j\le k,\ \xi\in F\}
+\]
+for each finite $F\subseteq\bb$ and each $k$. Denote the resulting
+bound by $q_{F,k}$. Use Lemma~\ref{lem:diagonal} to choose $\alpha$.
+The sequence used to reach $\alpha$ need not be the ladder fixed in
+Section~\ref{sec:paths}. Since \eqref{eq:escape} applies to every
+finite subset of $\alpha$, it applies in particular to
+$F_k=\{\ell_\alpha(j):j\le k\}$. Choose $N(k)$ such that
+\begin{equation}\label{eq:gap}
+ f_\alpha(N(k))>q_{F_k,k}(N(k)).
+\end{equation}
+
+With the whole function $N$ now fixed, choose one $\beta$ with
+$f_\beta\not\le^* N$. Given $m$, take $k\ge m$ with $f_\beta(k)>N(k)$.
+For $n<N(k)$ we have
+\[
+ n<f_\beta(k)\quad\Longrightarrow\quad j_\beta(n)\le k
+ \quad\Longrightarrow\quad
+ x_{\alpha,\beta}(f_\alpha(n))\in K(F_k,k).
+\]
+By \eqref{eq:gap} and Lemma~\ref{lem:bound} the path must belong
+to $V_k$, hence to $U_m$. The path is independent of $m$ and has
+infinite support. Thus no such intersection can equal $E$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The alphabet has a countable clopen base, obtained from the blank
+and products of singleton tags with traces of finite cylinders in
+$\Baire$. The finite-coordinate cylinders from this base form a
+countable clopen base $(C_i)_{i\in\omega}$ of $A^\omega$.
+The map $x\mapsto(\mathbf 1_{C_i}(x))_i$ into $2^\omega$ is
+continuous and separates points. The inverse on the image is
+continuous because each basic open set is a single bit test there.
+The map
+\[
+ (b_i)_i\longmapsto\sum_{i=0}^\infty\frac{2b_i}{3^{i+1}}
+\]
+embeds $2^\omega$ in $\R$. Indeed, the first differing term outweighs
+the whole remaining tail, and a continuous injection from a compact
+space into a Hausdorff space is an embedding. Carry $X$ and $E$ through
+these maps. A homeomorphism preserves countability and relative
+$\gd$ and $\fs$ sets in both directions. The cardinality calculation
+and \eqref{eq:finite}, Proposition~\ref{prop:lambda} and
+Proposition~\ref{prop:hit} give all the conclusions.
+\end{proof}
+
+\begin{corollary}\label{cor:size}
+The least size of a $\lambda$-set which is not a $\sigma$-set is
+$\bb$. The least size of a $\lambda$-set which is not a $Q$-set is
+$\qq$.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:small} gives the first lower bound and
+Theorem~\ref{thm:main} attains it. For the second, $\qq$ is a lower
+bound by definition and the theorem gives $\qq\le\bb$. In case of
+equality take $X$ from the theorem. If $\qq<\bb$, any witness to
+$\qq$ has the $\lambda$ property by Lemma~\ref{lem:small}. Such a
+witness is uncountable, since every subset of a countable metric
+space has countable complement.
+\end{proof}
+
+The general lower bound for failure of the $\sigma$ property and
+the inequality $\qq\le\bb$ are classical. See Brendle
+\cite[Theorem~3.1 and Corollary~3.2]{br}, who denotes $\qq$ by
+$\mathfrak q$. Theorem~\ref{thm:main} realizes the $\fs$ obstruction
+at size $\bb$ inside a $\lambda$-set.
+
+\clearpage
+\section{Formal Verification in Lean 4.33.1}\label{sec:lean}
+In \cl{ZfcLambdaNonQSet.lean} the theorem \cl{LambdaExample.result}
+establishes the following assertion. Both relative topologies are
+those of the same subtype.
+\[
+ \exists X\subseteq\R\quad
+ \begin{aligned}
+ &X\text{ is uncountable},\\
+ &\text{every countable }D\subseteq X\text{ is }\gd\text{ in }X,\\
+ &\text{some }E\subseteq X\text{ is not }\gd\text{ in }X.
+ \end{aligned}
+\]
+The final declaration \cl{OMA.solution} applies this result to the
+type of the imported problem statement. Only the type is used.
+The formal proof supplies the image of the finite words for the last
+existential. The precise cardinality, the $\fs$ assertion
+\eqref{eq:finite} and Corollary~\ref{cor:size} are additional
+deductions in this article.
+
+\subsection*{How the encodings agree}
+A row is a function $\omega\to\omega$. The blank is the zero row
+and a token $(j,y)$ is the row $(j+1,y(0),y(1),\ldots)$. The head
+separates the clopen summands and the tail recovers the label, so
+the legal rows carry exactly the topology of $A$. A board is a
+sequence of rows. The formalization embeds the whole board space
+in $\R$ by coding naturals into Cantor space and flattening the
+product twice.
+
+The predicate \cl{Scale.Reads} asks whether the tests $f_\xi(i)<b$
+are open on a given coding of $\xi$. For the tag coding the test
+is equivalent to $j_\xi(n)>i$ for some $n<b$. This allows
+\cl{Scale.separate} to handle both the labels and the tags by
+\eqref{eq:cut} and finite cylinders around sample points. A cylinder
+length one greater than the first differing coordinate plays the
+role of the radii in Lemma~\ref{lem:small}. On a fixed support the
+formal argument accepts all points off that closed support and tests
+the tag sequence on it. Intersecting these conditions and deleting
+the unwanted finite words gives Proposition~\ref{prop:lambda}.
+
+\subsection*{Verification record}
+The verified UTF-8 file has 852 lines, LF endings and $33\,824$ bytes,
+with no \cl{sorry} placeholders. The recorded verdict is acceptance.
+The axiom report for \cl{OMA.solution} lists exactly
+\cl{[propext, Classical.choice, Quot.sound]}. The SHA-256 digest is
+\begin{center}\ttfamily
+65b7a91e6375c9b82c149a00ec75aa9e\\
+51b7df587063f31200078290e6df6e23
+\end{center}
+The accompanying script checks the file identity, the declaration
+locations and finite cases of \eqref{eq:decode} and
+Lemma~\ref{lem:bound}. The finite tests play no role in the proof.
+
+\subsection*{Concordance}
+Tables~\ref{tab:first} and~\ref{tab:last} give the first line of
+every explicit top-level declaration, counting the import as line~1.
+Names other than \cl{OMA.solution} are relative to the namespace
+\cl{LambdaExample}. The accompanying script checks the namespace,
+spelling, order and line number of each entry.
+
+\clearpage
+\begin{table}[p]
+\caption{Scale, ladders and path coding}\label{tab:first}
+\centering\small
+\renewcommand{\arraystretch}{0.978}
+\begin{tabular*}{0.98\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Mathematical step & Declaration & Line\\
+\midrule
+Baire space & \cl{Row} & 24\\
+Sequences of rows & \cl{Board} & 25\\
+Eventual domination & \cl{Below} & 27\\
+Bounded families & \cl{Bounded} & 29\\
+Transitivity & \cl{Below.trans} & 32\\
+Diagonal maximum & \cl{countable\_bounded} & 35\\
+Strictly increasing majorant & \cl{taller} & 44\\
+Scale data & \cl{Scale} & 56\\
+Transfinite recursion & \cl{buildScale} & 68\\
+Least unbounded cardinal & \cl{scale\_exists} & 100\\
+\addlinespace
+Weak comparison & \cl{Scale.before} & 132\\
+Injectivity of the scale & \cl{Scale.inj} & 137\\
+Bounding countable indices & \cl{Scale.above} & 149\\
+Open coordinate tests & \cl{Scale.Reads} & 157\\
+Tests on labels & \cl{Scale.reads\_f} & 160\\
+Existence of a crossing & \cl{Scale.tag\_exists} & 165\\
+Tag as least crossing & \cl{Scale.tag} & 169\\
+Tag threshold & \cl{Scale.tag\_le} & 171\\
+Tests on tags & \cl{Scale.reads\_tag} & 175\\
+Injectivity of a coding & \cl{Scale.Reads.inj} & 188\\
+Relative initial segment & \cl{Scale.cut} & 199\\
+Separating a countable set & \cl{Scale.separate} & 217\\
+\addlinespace
+Eligible limits & \cl{Scale.Peak} & 258\\
+Fixed ladder & \cl{Scale.ladder} & 261\\
+Strict increase & \cl{Scale.ladder\_inc} & 263\\
+Levels below the limit & \cl{Scale.ladder\_lt} & 266\\
+Cofinality & \cl{Scale.ladder\_cofinal} & 269\\
+One step of the recursion & \cl{Scale.next\_index} & 275\\
+Simultaneous escape & \cl{Scale.diagonal} & 311\\
+Limits of cuts & \cl{Scale.limits} & 347\\
+Countability of these limits & \cl{Scale.countable\_limits} & 352\\
+\addlinespace
+Token row & \cl{Scale.token} & 386\\
+Label projection & \cl{Scale.tailAt} & 390\\
+Continuity of tails & \cl{Scale.continuous\_tail} & 392\\
+Continuity of heads & \cl{Scale.continuous\_head} & 395\\
+Allowed rows & \cl{Scale.alphabet} & 398\\
+Countable alphabets & \cl{Scale.countable\_alphabet} & 401\\
+Membership of tokens & \cl{Scale.token\_mem} & 405\\
+Infinite path & \cl{Scale.path} & 410\\
+Value on the support & \cl{Scale.path\_at} & 414\\
+Blank elsewhere & \cl{Scale.path\_off} & 418\\
+Encoded tag & \cl{Scale.path\_head} & 421\\
+Encoded ladder label & \cl{Scale.path\_tail} & 426\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[p]
+\caption{Separation, obstruction and transfer to the line}\label{tab:last}
+\centering\small
+\renewcommand{\arraystretch}{0.978}
+\begin{tabular*}{0.98\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Mathematical step & Declaration & Line\\
+\midrule
+Reading the tags & \cl{Scale.readTags} & 432\\
+Continuity of the reading & \cl{Scale.continuous\_tags} & 434\\
+Recovery of tags & \cl{Scale.path\_tags} & 438\\
+Injectivity on one support & \cl{Scale.path\_inj} & 442\\
+Nonblank positions & \cl{Scale.supp} & 447\\
+Support of a path & \cl{Scale.path\_support} & 449\\
+Closed support condition & \cl{Scale.closed\_support} & 460\\
+Unique first index & \cl{Scale.eq\_of\_same\_support} & 470\\
+Finite words & \cl{Scale.words} & 476\\
+Padding with blanks & \cl{Scale.pad} & 479\\
+Padded word membership & \cl{Scale.pad\_mem} & 482\\
+Words on a countable alphabet & \cl{Scale.countable\_words} & 491\\
+Exceptional set & \cl{Scale.E} & 503\\
+Constructed space & \cl{Scale.X} & 506\\
+Paths outside $E$ & \cl{Scale.path\_not\_E} & 508\\
+Exclusion by support & \cl{Scale.E\_support} & 515\\
+Legality of every row & \cl{Scale.legal} & 522\\
+\addlinespace
+Sample labels & \cl{Scale.labels} & 533\\
+Countability of labels & \cl{Scale.countable\_labels} & 535\\
+Coordinate restriction & \cl{Scale.gate} & 538\\
+Restriction is $\gd$ & \cl{Scale.gate\_gdelta} & 541\\
+Retention of the sample & \cl{Scale.sample\_gate} & 545\\
+Remaining finite words & \cl{Scale.gate\_finite} & 564\\
+Cofinality of retained labels & \cl{Scale.path\_limit} & 584\\
+One closed support & \cl{Scale.on\_support} & 600\\
+Separation in the board space & \cl{Scale.lambda} & 625\\
+\addlinespace
+Neighborhood length & \cl{Scale.open\_length} & 650\\
+Uniform length over words & \cl{Scale.uniform\_length} & 661\\
+Strict position bound & \cl{Scale.position\_bound} & 681\\
+Finite alphabet & \cl{Scale.finiteAlphabet} & 713\\
+Finiteness & \cl{Scale.finiteAlphabet\_finite} & 716\\
+Inclusion of words in $E$ & \cl{Scale.finiteAlphabet\_sub} & 719\\
+Finite ladder segment & \cl{Scale.levels} & 729\\
+Level membership & \cl{Scale.in\_levels} & 732\\
+All levels below the limit & \cl{Scale.levels\_lt} & 735\\
+Allowed initial tokens & \cl{Scale.allowed} & 740\\
+One path in every open set & \cl{Scale.hit} & 749\\
+\addlinespace
+Relative $\lambda$ property & \cl{Scale.all\_countable} & 774\\
+Relative failure for $E$ & \cl{Scale.bad} & 788\\
+Product embedding & \cl{encode\_product} & 810\\
+Embedding into $\R$ & \cl{encode\_board} & 817\\
+Existence theorem & \cl{result} & 823\\
+Problem statement discharged & \cl{OMA.solution} & 851\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\clearpage
+
+\subsection*{Disclosure of AI assistance}
+OpenAI Codex and Google Antigravity assisted with mathematical
+development, formalization, literature searches, computational checks
+and preparation of the manuscript. The human author, Raditya Muhyidin
+Wijaya, takes full responsibility for the mathematics, code, references
+and conclusions.
+
+\begin{thebibliography}{9}
+
+\bibitem{bmz}
+T.~Banakh, M.~Machura and L.~Zdomskyy,
+\emph{On critical cardinalities related to $Q$-sets},
+version 3, 4 June 2014,
+\href{https://arxiv.org/abs/1306.0204v3}{arXiv:1306.0204v3}.
+
+\bibitem{bj}
+T.~Bartoszy\'nski and H.~Judah,
+\emph{Set Theory: On the Structure of the Real Line},
+A~K Peters, 1995,
+\href{https://www.routledge.com/Set-Theory/Bartoszynski-Judah/p/book/9781568810447}{ISBN 978-1-56881-044-7}.
+
+\bibitem{br}
+J.~Brendle, \emph{Dow's principle and $Q$-sets},
+Canad. Math. Bull. \textbf{42} (1999), no.~1, 13--24,
+\href{https://doi.org/10.4153/CMB-1999-002-2}{doi:10.4153/CMB-1999-002-2}.
+
+\bibitem{mo}
+Evgenii, \emph{Is there a $\lambda$-set on the real line that is not a
+$Q$-set?}, MathOverflow, 31 January 2026,
+\href{https://mathoverflow.net/questions/507641/is-there-a-lambda-set-on-the-real-line-that-is-not-a-q-set}{question 507641}.
+
+\bibitem{kur}
+C.~Kuratowski, \emph{Sur une famille d'ensembles singuliers},
+Fund. Math. \textbf{21} (1933), 127--128,
+\href{https://doi.org/10.4064/fm-21-1-127-128}{doi:10.4064/fm-21-1-127-128}.
+
+\bibitem{miller}
+A.~W. Miller, \emph{Special subsets of the real line}, in
+\emph{Handbook of Set-Theoretic Topology}, K.~Kunen and
+J.~E. Vaughan (eds.), North-Holland, 1984, pp.~201--233,
+\href{https://doi.org/10.1016/B978-0-444-86580-9.50008-2}{doi:10.1016/B978-0-444-86580-9.50008-2}.
+
+\bibitem{problems}
+A.~W. Miller, \emph{Some interesting problems}, April 2015,
+\href{https://people.math.wisc.edu/~awmille1/res/problems.pdf}{Problem~11.16*, p.~15}
+(question of A.~Marcone, May 1997).
+
+\bibitem{pz}
+R.~Pol and P.~Zakrzewski, \emph{Countably perfectly meager sets},
+J. Symbolic Logic \textbf{86} (2021), no.~3, 1214--1227,
+\href{https://doi.org/10.1017/jsl.2021.35}{doi:10.1017/jsl.2021.35}.
+
+\bibitem{roth}
+F.~Rothberger, \emph{Sur un ensemble toujours de premi\`ere
+cat\'egorie qui est d\'epourvu de la propri\'et\'e $\lambda$},
+Fund. Math. \textbf{32} (1939), 294--300,
+\href{https://doi.org/10.4064/fm-32-1-294-300}{doi:10.4064/fm-32-1-294-300}.
+
+\end{thebibliography}
+\end{document}
